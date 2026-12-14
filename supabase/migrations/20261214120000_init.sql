@@ -858,4 +858,13 @@ grant select on public.my_sale_items to authenticated;
 
 revoke all on sequence public.sale_number_seq from public, anon, authenticated;
 
+-- Tables created in the SQL editor do not inherit the API grants automatically.
+grant usage on schema public to anon, authenticated;
+grant select, update on table public.profiles to authenticated;
+grant select, update on table public.store_settings to authenticated;
+grant select, insert, update, delete on table public.products to authenticated;
+grant select on table public.sales to authenticated;
+grant select on table public.sale_items to authenticated;
+grant select on table public.inventory_movements to authenticated;
+
 notify pgrst, 'reload schema';
