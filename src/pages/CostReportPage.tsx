@@ -1,19 +1,21 @@
+import { useBranch } from '../auth/BranchProvider'
 import { formatPeso } from '../lib/format'
 import { DateRangeFilter, rangeLabel, useDateRange } from '../reports/DateRangeFilter'
 import { useCostRows, useSummary } from '../reports/queries'
 import { Banner, EmptyState, Loading, Stat } from '../ui/primitives'
 
 export function CostReportPage() {
+  const { branchId, branchName } = useBranch()
   const { preset, setPreset, customStart, setCustomStart, customEnd, setCustomEnd, range } = useDateRange()
-  const summary = useSummary(range)
-  const rows = useCostRows(range)
+  const summary = useSummary(range, branchId)
+  const rows = useCostRows(range, branchId)
 
   return (
     <div className="space-y-5">
       <header>
         <h1 className="text-2xl font-semibold">Item cost</h1>
         <p className="text-sm text-muted">
-          {rangeLabel(range)}. This uses the puhunan saved on each sale, not today's product cost.
+          {branchName}. {rangeLabel(range)}. This uses the puhunan saved on each sale, not today's product cost.
         </p>
       </header>
       <DateRangeFilter

@@ -5,7 +5,7 @@ Point of sale and inventory for Alaia's Tindahan. Sales, stock, and profit are c
 ## Setup
 
 1. Copy `.env.example` to `.env.local` and set the Supabase URL and publishable key.
-2. In the Supabase SQL editor, run `supabase/migrations/20261214120000_init.sql`, then `supabase/migrations/20261214193000_product_images.sql`.
+2. In the Supabase SQL editor, run `supabase/migrations/20261214120000_init.sql`, then `supabase/migrations/20261214193000_product_images.sql`, then `supabase/migrations/20261215020000_branches.sql`.
 3. In Authentication, create your owner user, then run:
 
 ```sql

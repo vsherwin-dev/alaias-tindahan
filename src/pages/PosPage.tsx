@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Minus, Plus, Trash2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useBranch } from '../auth/BranchProvider'
 import { formatPeso, asNumber } from '../lib/format'
 import { supabase } from '../lib/supabase'
 import { errorText, type CheckoutResult, type PosProduct } from '../lib/types'
@@ -16,6 +17,7 @@ type CartLine = {
 }
 
 export function PosPage() {
+  const { branchId, branchName } = useBranch()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
@@ -27,10 +29,16 @@ export function PosPage() {
   const [result, setResult] = useState<CheckoutResult | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
 
+  useEffect(() => {
+    setCart([])
+    setRequestId(null)
+  }, [branchId])
+
   const products = useQuery({
-    queryKey: ['pos-products', search],
+    queryKey: ['pos-products', branchId, search],
+    enabled: Boolean(branchId),
     queryFn: async () => {
-      let query = supabase.from('pos_products').select('*').order('name').limit(60)
+      let query = supabase.from('pos_products').select('*').eq('branch_id', branchId!).order('name').limit(60)
       if (search.trim()) query = query.ilike('name', `%${search.trim()}%`)
       const { data, error } = await query
       if (error) throw error
@@ -120,7 +128,7 @@ export function PosPage() {
         <header className="mb-4">
           <img src="/store.png" alt="" className="mx-auto mb-4 h-56 w-full object-contain" />
           <h1 className="text-2xl font-semibold">POS</h1>
-          <p className="text-sm text-muted">Search, set a quantity, and add it to the cart.</p>
+          <p className="text-sm text-muted">{branchName}. Search, set a quantity, and add it to the cart.</p>
         </header>
         <TextField label="Search products" name="pos-search" value={search} onChange={(event) => setSearch(event.target.value)} />
         {products.error ? <div className="mt-3"><Banner>{errorText(products.error)}</Banner></div> : null}

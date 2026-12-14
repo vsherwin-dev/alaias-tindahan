@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useBranch } from '../auth/BranchProvider'
 import { useState } from 'react'
 import { formatWhen } from '../lib/dates'
 import { supabase } from '../lib/supabase'
@@ -34,6 +35,7 @@ function relatedName(value: { name?: string; full_name?: string } | { name?: str
 }
 
 export function InventoryPage() {
+  const { branchId, branchName } = useBranch()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [page, setPage] = useState(0)
@@ -44,12 +46,14 @@ export function InventoryPage() {
   const [formError, setFormError] = useState<string | null>(null)
 
   const products = useQuery({
-    queryKey: ['inventory-products'],
+    queryKey: ['inventory-products', branchId],
+    enabled: Boolean(branchId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from('products')
         .select('id, name, category, stock_quantity, low_stock_threshold, is_active')
         .eq('is_active', true)
+        .eq('branch_id', branchId!)
         .order('name')
       if (error) throw error
       return (data ?? []) as Pick<Product, 'id' | 'name' | 'category' | 'stock_quantity' | 'low_stock_threshold' | 'is_active'>[]
@@ -57,12 +61,14 @@ export function InventoryPage() {
   })
 
   const movements = useQuery({
-    queryKey: ['movements', page],
+    queryKey: ['movements', branchId, page],
+    enabled: Boolean(branchId),
     queryFn: async () => {
       const start = page * PAGE_SIZE
       const { data, error, count } = await supabase
         .from('inventory_movements')
-        .select('id, movement_type, quantity_change, previous_quantity, new_quantity, notes, created_at, products(name), profiles(full_name)', { count: 'exact' })
+        .select('id, movement_type, quantity_change, previous_quantity, new_quantity, notes, created_at, products!inner(name, branch_id), profiles(full_name)', { count: 'exact' })
+        .eq('products.branch_id', branchId!)
         .order('created_at', { ascending: false })
         .range(start, start + PAGE_SIZE - 1)
       if (error) throw error
@@ -109,7 +115,7 @@ export function InventoryPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold">Inventory</h1>
-        <p className="text-sm text-muted">Every stock change is saved as a movement.</p>
+        <p className="text-sm text-muted">{branchName} only. Stock here does not change the other branch.</p>
       </header>
       {products.error ? <Banner>{errorText(products.error)}</Banner> : null}
       {products.isLoading ? <Loading label="Loading stock" /> : null}

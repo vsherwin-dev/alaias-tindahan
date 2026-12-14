@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useBranch } from '../auth/BranchProvider'
 import { rangeForPreset } from '../lib/dates'
 import { formatPeso, formatPercent } from '../lib/format'
 import { supabase } from '../lib/supabase'
@@ -8,19 +9,22 @@ import { useDaily, useSalesPage, useSummary } from '../reports/queries'
 import { Banner, Loading, Stat } from '../ui/primitives'
 
 export function DashboardPage() {
+  const { branchId, branchName } = useBranch()
   const today = rangeForPreset('today', '', '')
   const week = rangeForPreset('7d', '', '')
-  const summary = useSummary(today)
-  const daily = useDaily(week)
-  const recent = useSalesPage(week, 0, 5)
+  const summary = useSummary(today, branchId)
+  const daily = useDaily(week, branchId)
+  const recent = useSalesPage(week, 0, 5, undefined, branchId)
   const lowStock = useQuery({
-    queryKey: ['low-stock'],
+    queryKey: ['low-stock', branchId],
+    enabled: Boolean(branchId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from('products')
         .select('id, name, stock_quantity, low_stock_threshold')
         .eq('is_active', true)
         .eq('is_low_stock', true)
+        .eq('branch_id', branchId!)
         .order('stock_quantity')
         .limit(8)
       if (error) throw error
@@ -34,7 +38,7 @@ export function DashboardPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold">Dashboard</h1>
-        <p className="text-sm text-muted">Today in Asia/Manila. Figures come from completed sales.</p>
+        <p className="text-sm text-muted">{branchName}. Today in Asia/Manila. Figures come from completed sales.</p>
       </header>
       {error ? <Banner>{error.message}</Banner> : null}
       {summary.isLoading ? <Loading label="Loading today's numbers" /> : null}

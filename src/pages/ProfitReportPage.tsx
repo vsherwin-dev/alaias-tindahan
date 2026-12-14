@@ -1,3 +1,4 @@
+import { useBranch } from '../auth/BranchProvider'
 import { formatPercent, formatPeso } from '../lib/format'
 import { DateRangeFilter, rangeLabel, useDateRange } from '../reports/DateRangeFilter'
 import { ProfitChart } from '../reports/ProfitChart'
@@ -5,16 +6,17 @@ import { useDaily, useSummary } from '../reports/queries'
 import { Banner, Loading, Stat } from '../ui/primitives'
 
 export function ProfitReportPage() {
+  const { branchId, branchName } = useBranch()
   const { preset, setPreset, customStart, setCustomStart, customEnd, setCustomEnd, range } = useDateRange()
-  const summary = useSummary(range)
-  const daily = useDaily(range)
+  const summary = useSummary(range, branchId)
+  const daily = useDaily(range, branchId)
 
   return (
     <div className="space-y-5">
       <header>
         <h1 className="text-2xl font-semibold">Profit</h1>
         <p className="text-sm text-muted">
-          {rangeLabel(range)}. Gross profit is sales minus the puhunan recorded on those sales.
+          {branchName}. {rangeLabel(range)}. Gross profit is sales minus the puhunan recorded on those sales.
         </p>
       </header>
       <DateRangeFilter

@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async function loadProfile(userId: string) {
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, full_name, role, is_active')
+        .select('id, full_name, role, is_active, branch_id')
         .eq('id', userId)
         .maybeSingle()
 

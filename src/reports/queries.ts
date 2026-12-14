@@ -4,14 +4,15 @@ import { asNumber } from '../lib/format'
 import { supabase } from '../lib/supabase'
 import type { CostRow, DailyPoint, Summary } from '../lib/types'
 
-export function useSummary(range: DateRange | null) {
+export function useSummary(range: DateRange | null, branchId: string | null) {
   return useQuery({
-    queryKey: ['report-summary', range?.from, range?.to],
-    enabled: Boolean(range),
+    queryKey: ['report-summary', range?.from, range?.to, branchId],
+    enabled: Boolean(range && branchId),
     queryFn: async (): Promise<Summary> => {
       const { data, error } = await supabase.rpc('report_summary', {
         p_from: range!.from,
         p_to: range!.to,
+        p_branch_id: branchId,
       })
       if (error) throw error
       const row = (data ?? {}) as Partial<Summary>
@@ -28,14 +29,15 @@ export function useSummary(range: DateRange | null) {
   })
 }
 
-export function useDaily(range: DateRange | null) {
+export function useDaily(range: DateRange | null, branchId: string | null) {
   return useQuery({
-    queryKey: ['report-daily', range?.from, range?.to],
-    enabled: Boolean(range),
+    queryKey: ['report-daily', range?.from, range?.to, branchId],
+    enabled: Boolean(range && branchId),
     queryFn: async (): Promise<DailyPoint[]> => {
       const { data, error } = await supabase.rpc('report_daily', {
         p_from: range!.from,
         p_to: range!.to,
+        p_branch_id: branchId,
       })
       if (error) throw error
       const rows = ((data ?? []) as DailyPoint[]).map((row) => ({
@@ -62,14 +64,15 @@ export function useDaily(range: DateRange | null) {
   })
 }
 
-export function useCostRows(range: DateRange | null) {
+export function useCostRows(range: DateRange | null, branchId: string | null) {
   return useQuery({
-    queryKey: ['report-cogs', range?.from, range?.to],
-    enabled: Boolean(range),
+    queryKey: ['report-cogs', range?.from, range?.to, branchId],
+    enabled: Boolean(range && branchId),
     queryFn: async (): Promise<CostRow[]> => {
       const { data, error } = await supabase.rpc('report_cogs_by_product', {
         p_from: range!.from,
         p_to: range!.to,
+        p_branch_id: branchId,
       })
       if (error) throw error
       return ((data ?? []) as CostRow[]).map((row) => ({
@@ -82,10 +85,10 @@ export function useCostRows(range: DateRange | null) {
   })
 }
 
-export function useSalesPage(range: DateRange | null, page: number, pageSize: number, staffId?: string) {
+export function useSalesPage(range: DateRange | null, page: number, pageSize: number, staffId?: string, branchId?: string | null) {
   return useQuery({
-    queryKey: ['sales', range?.from, range?.to, page, staffId ?? 'all'],
-    enabled: Boolean(range),
+    queryKey: ['sales', range?.from, range?.to, page, staffId ?? 'all', branchId ?? 'any'],
+    enabled: Boolean(range) && branchId !== null,
     queryFn: async () => {
       const start = page * pageSize
       let query = supabase
@@ -101,6 +104,7 @@ export function useSalesPage(range: DateRange | null, page: number, pageSize: nu
         .range(start, start + pageSize - 1)
 
       if (staffId) query = query.eq('staff_id', staffId)
+      if (branchId) query = query.eq('branch_id', branchId)
       const { data, error, count } = await query
       if (error) throw error
       return { rows: data ?? [], count: count ?? 0 }

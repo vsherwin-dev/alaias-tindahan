@@ -34,15 +34,16 @@ Deno.serve(async (req) => {
   const fullName = String(body.full_name ?? '').trim()
   const email = String(body.email ?? '').trim()
   const password = String(body.password ?? '')
-  if (!fullName || !email || password.length < 8) {
-    return json({ error: 'Name, email, and a password of at least 8 characters are required.' }, 400)
+  const branchId = String(body.branch_id ?? '').trim()
+  if (!fullName || !email || password.length < 8 || !branchId) {
+    return json({ error: 'Name, email, branch, and a password of at least 8 characters are required.' }, 400)
   }
 
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
-    user_metadata: { full_name: fullName },
+    user_metadata: { full_name: fullName, branch_id: branchId },
   })
   if (error) return json({ error: error.message }, 400)
 

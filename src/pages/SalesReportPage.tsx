@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBranch } from '../auth/BranchProvider'
 import { formatWhen } from '../lib/dates'
 import { formatPeso } from '../lib/format'
 import { staffName, type SaleRow } from '../lib/types'
@@ -10,15 +11,16 @@ import { Banner, Button, EmptyState, Loading, Pager, Stat } from '../ui/primitiv
 const PAGE_SIZE = 15
 
 export function SalesReportPage() {
+  const { branchId, branchName } = useBranch()
   const { preset, setPreset, customStart, setCustomStart, customEnd, setCustomEnd, range } = useDateRange()
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<SaleRow | null>(null)
-  const summary = useSummary(range)
-  const sales = useSalesPage(range, page, PAGE_SIZE)
+  const summary = useSummary(range, branchId)
+  const sales = useSalesPage(range, page, PAGE_SIZE, undefined, branchId)
 
   useEffect(() => {
     setPage(0)
-  }, [range?.from, range?.to])
+  }, [range?.from, range?.to, branchId])
 
   const rows = (sales.data?.rows ?? []) as SaleRow[]
 
@@ -26,7 +28,7 @@ export function SalesReportPage() {
     <div className="space-y-5">
       <header>
         <h1 className="text-2xl font-semibold">Sales reports</h1>
-        <p className="text-sm text-muted">{rangeLabel(range)} · Asia/Manila · completed sales only</p>
+        <p className="text-sm text-muted">{branchName} · {rangeLabel(range)} · Asia/Manila · completed sales only</p>
       </header>
       <DateRangeFilter
         preset={preset}

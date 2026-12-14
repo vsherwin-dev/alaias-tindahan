@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
+import { useBranch } from '../auth/BranchProvider'
 import { supabase } from '../lib/supabase'
 import { Button } from '../ui/primitives'
 
@@ -38,6 +39,7 @@ const staffLinks = [
 
 export function AppShell() {
   const { profile, signOut } = useAuth()
+  const { branches, branchId, branchName, setBranchId } = useBranch()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const links = profile?.role === 'superadmin' ? adminLinks : staffLinks
@@ -80,11 +82,18 @@ export function AppShell() {
   )
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
+    <div className="min-h-screen lg:grid lg:grid-cols-[272px_1fr]">
       <aside className="hidden border-r border-line bg-card lg:flex lg:min-h-screen lg:flex-col lg:p-4">
-        <div className="mb-4 flex items-center gap-3 px-2">
-          <img src="/store.png" alt="" className="size-12 shrink-0 rounded-xl" />
-          <p className="text-lg leading-tight font-semibold">{storeName.data ?? "Alaia's Tindahan"}</p>
+        <div className="mb-4">
+          <img src="/store.png" alt="" className="mx-auto h-24 w-full object-contain" />
+          <p className="mt-2 text-center text-sm leading-snug font-semibold">{storeName.data ?? "Alaia's Tindahan"}</p>
+          <BranchPicker
+            role={profile?.role}
+            branches={branches}
+            branchId={branchId}
+            branchName={branchName}
+            onChange={setBranchId}
+          />
         </div>
         {nav}
         <AccountFooter name={profile?.full_name ?? ''} role={profile?.role ?? 'staff'} onLogout={logout} />
@@ -96,7 +105,7 @@ export function AppShell() {
             <img src="/store.png" alt="" className="size-9 shrink-0 rounded-lg" />
             <div>
               <p className="text-sm font-semibold">{storeName.data ?? "Alaia's Tindahan"}</p>
-              <p className="text-xs text-muted">{profile?.full_name}</p>
+              <p className="text-xs text-muted">{branchName}</p>
             </div>
           </div>
           <Button tone="quiet" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((value) => !value)}>
@@ -105,6 +114,17 @@ export function AppShell() {
         </header>
         {open ? (
           <div className="border-b border-line bg-card p-3 lg:hidden">
+            {profile?.role === 'superadmin' ? (
+              <div className="mb-3">
+                <BranchPicker
+                  role={profile.role}
+                  branches={branches}
+                  branchId={branchId}
+                  branchName={branchName}
+                  onChange={setBranchId}
+                />
+              </div>
+            ) : null}
             {nav}
             <div className="mt-3">
               <Button tone="quiet" className="w-full" onClick={logout}>
@@ -120,6 +140,44 @@ export function AppShell() {
       </div>
     </div>
   )
+}
+
+function BranchPicker({
+  role,
+  branches,
+  branchId,
+  branchName,
+  onChange,
+}: {
+  role?: string
+  branches: { id: string; name: string }[]
+  branchId: string | null
+  branchName: string
+  onChange: (id: string) => void
+}) {
+  if (role === 'superadmin') {
+    return (
+      <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-paper p-1" role="group" aria-label="Branch">
+        {branches.map((branch) => {
+          const selected = branch.id === branchId
+          return (
+            <button
+              key={branch.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onChange(branch.id)}
+              className={`min-h-10 rounded-lg px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                selected ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink'
+              }`}
+            >
+              {branch.name}
+            </button>
+          )
+        })}
+      </div>
+    )
+  }
+  return <p className="mt-2 text-center text-sm font-medium text-ink">{branchName}</p>
 }
 
 function AccountFooter({

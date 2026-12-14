@@ -5,6 +5,12 @@ export type Profile = {
   full_name: string
   role: Role
   is_active: boolean
+  branch_id: string | null
+}
+
+export type Branch = {
+  id: string
+  name: string
 }
 
 export type Product = {
@@ -18,6 +24,7 @@ export type Product = {
   low_stock_threshold: number
   is_active: boolean
   image_url: string | null
+  branch_id: string
   created_at: string
   updated_at: string
 }
@@ -32,6 +39,7 @@ export type PosProduct = {
   low_stock_threshold: number
   is_active: boolean
   image_url: string | null
+  branch_id: string
 }
 
 export type SaleRow = {

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useBranch } from '../auth/BranchProvider'
 import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { formatPeso } from '../lib/format'
@@ -46,6 +47,7 @@ function money(value: number) {
 }
 
 export function ProductsPage() {
+  const { branchId, branchName } = useBranch()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
@@ -67,19 +69,21 @@ export function ProductsPage() {
   }, [search, category, lowOnly, showArchived])
 
   const categories = useQuery({
-    queryKey: ['categories'],
+    queryKey: ['categories', branchId],
+    enabled: Boolean(branchId),
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('product_categories')
+      const { data, error } = await supabase.rpc('product_categories', { p_branch_id: branchId })
       if (error) throw error
       return ((data ?? []) as { category: string }[]).map((row) => row.category)
     },
   })
 
   const products = useQuery({
-    queryKey: ['products', search, category, lowOnly, showArchived, page],
+    queryKey: ['products', branchId, search, category, lowOnly, showArchived, page],
+    enabled: Boolean(branchId),
     queryFn: async () => {
       const start = page * PAGE_SIZE
-      let query = supabase.from('products').select('*', { count: 'exact' }).order('name')
+      let query = supabase.from('products').select('*', { count: 'exact' }).eq('branch_id', branchId!).order('name')
       if (search.trim()) query = query.ilike('name', `%${search.trim()}%`)
       if (category) query = query.eq('category', category)
       if (lowOnly) query = query.eq('is_low_stock', true)
@@ -129,6 +133,7 @@ export function ProductsPage() {
     mutationFn: async () => {
       const parsed = schema.safeParse(draft)
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? 'Check the form')
+      if (!branchId) throw new Error('Choose a branch')
       const payload = {
         name: parsed.data.name,
         sku: parsed.data.sku || null,
@@ -144,7 +149,7 @@ export function ProductsPage() {
       } else {
         const { data, error } = await supabase
           .from('products')
-          .insert({ ...payload, stock_quantity: parsed.data.stock })
+          .insert({ ...payload, stock_quantity: parsed.data.stock, branch_id: branchId })
           .select('id')
           .single()
         if (error) throw error
@@ -188,20 +193,20 @@ export function ProductsPage() {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold">Products</h1>
-          <p className="text-sm text-muted">Prices you change here do not rewrite old sales.</p>
+          <p className="text-sm text-muted">{branchName} stock and prices. Changes here do not rewrite old sales.</p>
         </div>
-        <Button onClick={openCreate}>Add product</Button>
+        <Button className="shrink-0" onClick={openCreate}>Add product</Button>
       </header>
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,16rem)_14rem_auto]">
         <TextField label="Search" name="search" value={search} onChange={(event) => setSearch(event.target.value)} />
         <label className="text-sm font-medium">
           Category
           <select
-            className="mt-1.5 block min-h-11 rounded-xl border border-line bg-card px-3"
+            className="field mt-1.5 block min-h-11 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-store"
             value={category}
             onChange={(event) => setCategory(event.target.value)}
           >
@@ -213,14 +218,16 @@ export function ProductsPage() {
             ))}
           </select>
         </label>
-        <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
-          <input type="checkbox" checked={lowOnly} onChange={(event) => setLowOnly(event.target.checked)} />
-          Low stock
-        </label>
-        <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
-          <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
-          Removed
-        </label>
+        <div className="flex min-h-11 items-center gap-4">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={lowOnly} onChange={(event) => setLowOnly(event.target.checked)} />
+            Low stock
+          </label>
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
+            Removed
+          </label>
+        </div>
       </div>
 
       {products.error ? <Banner>{errorText(products.error)}</Banner> : null}
@@ -231,15 +238,15 @@ export function ProductsPage() {
 
       {products.data && products.data.rows.length > 0 ? (
         <div className="overflow-x-auto rounded-2xl border border-line bg-card">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full text-left text-sm">
             <thead className="text-muted">
               <tr>
                 <th className="px-4 py-3 font-medium">Product</th>
-                <th className="px-4 py-3 font-medium">Category</th>
-                <th className="px-4 py-3 text-right font-medium">Stock</th>
-                <th className="px-4 py-3 text-right font-medium">Puhunan</th>
-                <th className="px-4 py-3 text-right font-medium">Retail</th>
-                <th className="px-4 py-3 font-medium"></th>
+                <th className="px-3 py-3 font-medium">Category</th>
+                <th className="px-3 py-3 text-right font-medium">Stock</th>
+                <th className="px-3 py-3 text-right font-medium">Puhunan</th>
+                <th className="px-3 py-3 text-right font-medium">Retail</th>
+                <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -250,24 +257,24 @@ export function ProductsPage() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <ProductImage name={product.name} url={product.image_url} className="size-10 shrink-0 overflow-hidden rounded-lg" />
-                        <div>
-                          <p className="font-semibold">{product.name}</p>
-                          <p className="text-muted">{product.sku || 'No SKU'}</p>
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold">{product.name}</p>
+                          <p className="truncate text-muted">{product.sku || 'No SKU'}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3">{product.category}</td>
-                    <td className={`px-4 py-3 text-right font-semibold ${low ? 'text-clay' : ''}`}>
+                    <td className="px-3 py-3">{product.category}</td>
+                    <td className={`px-3 py-3 text-right font-semibold ${low ? 'text-clay' : ''}`}>
                       {product.stock_quantity}
                     </td>
-                    <td className="px-4 py-3 text-right">{formatPeso(product.cost_price)}</td>
-                    <td className="px-4 py-3 text-right">{formatPeso(product.retail_price)}</td>
-                    <td className="px-4 py-3 text-right">
-                      <Button tone="quiet" onClick={() => openEdit(product)}>
+                    <td className="px-3 py-3 text-right">{formatPeso(product.cost_price)}</td>
+                    <td className="px-3 py-3 text-right">{formatPeso(product.retail_price)}</td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <Button tone="quiet" className="min-h-9 px-3" onClick={() => openEdit(product)}>
                         Edit
                       </Button>
                       {product.is_active ? (
-                        <Button tone="ghost" className="ml-1" onClick={() => setRemoving(product)}>
+                        <Button tone="ghost" className="ml-1 min-h-9 px-3" onClick={() => setRemoving(product)}>
                           Remove
                         </Button>
                       ) : null}

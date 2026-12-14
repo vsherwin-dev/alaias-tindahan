@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthProvider'
+import { BranchProvider } from './auth/BranchProvider'
 import { AppShell } from './layout/AppShell'
 import { supabaseConfigured } from './lib/supabase'
 import { CostReportPage } from './pages/CostReportPage'
@@ -58,6 +59,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <BranchProvider>
         <ToastProvider>
           <BrowserRouter>
             <Routes>
@@ -82,6 +84,7 @@ export default function App() {
             </Routes>
           </BrowserRouter>
         </ToastProvider>
+        </BranchProvider>
       </AuthProvider>
     </QueryClientProvider>
   )
