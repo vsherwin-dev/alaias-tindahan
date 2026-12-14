@@ -17,6 +17,7 @@ export type Product = {
   retail_price: number
   low_stock_threshold: number
   is_active: boolean
+  image_url: string | null
   created_at: string
   updated_at: string
 }
@@ -30,6 +31,7 @@ export type PosProduct = {
   retail_price: number
   low_stock_threshold: number
   is_active: boolean
+  image_url: string | null
 }
 
 export type SaleRow = {

@@ -3,12 +3,12 @@
 @theme {
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --color-ink: #1c1915;
-  --color-paper: #f3efe7;
-  --color-store: #0f6b4c;
-  --color-store-dark: #0b523a;
+  --color-paper: #fff6ec;
+  --color-store: #f68d10;
+  --color-store-dark: #e07c08;
   --color-clay: #b94a24;
-  --color-line: #e3dcd0;
-  --color-card: #fffcf8;
+  --color-line: #f0d3b0;
+  --color-card: #fffdfb;
   --color-muted: #6f675e;
 }
 

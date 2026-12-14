@@ -67,7 +67,7 @@ export function AppShell() {
             onClick={() => setOpen(false)}
             className={({ isActive }) =>
               `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold ${
-                isActive ? 'bg-store text-white' : 'text-ink hover:bg-paper'
+                isActive ? 'bg-store text-ink' : 'text-ink hover:bg-store/10'
               }`
             }
           >
@@ -82,8 +82,8 @@ export function AppShell() {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="hidden border-r border-line bg-card lg:flex lg:min-h-screen lg:flex-col lg:p-4">
-        <div className="px-2 pb-4">
-          <p className="text-xs font-semibold tracking-wide text-store uppercase">Sari-sari</p>
+        <div className="mb-4 flex items-center gap-3 px-2">
+          <img src="/store.png" alt="" className="size-12 shrink-0 rounded-xl" />
           <p className="text-lg leading-tight font-semibold">{storeName.data ?? "Alaia's Tindahan"}</p>
         </div>
         {nav}
@@ -92,9 +92,12 @@ export function AppShell() {
 
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-card/95 px-4 py-3 backdrop-blur lg:hidden">
-          <div>
-            <p className="text-sm font-semibold">{storeName.data ?? "Alaia's Tindahan"}</p>
-            <p className="text-xs text-muted">{profile?.full_name}</p>
+          <div className="flex items-center gap-2">
+            <img src="/store.png" alt="" className="size-9 shrink-0 rounded-lg" />
+            <div>
+              <p className="text-sm font-semibold">{storeName.data ?? "Alaia's Tindahan"}</p>
+              <p className="text-xs text-muted">{profile?.full_name}</p>
+            </div>
           </div>
           <Button tone="quiet" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((value) => !value)}>
             {open ? <X size={18} /> : <Menu size={18} />}

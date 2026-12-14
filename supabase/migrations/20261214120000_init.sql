@@ -35,6 +35,7 @@ create table public.products (
   retail_price numeric(12, 2) not null check (retail_price >= 0),
   low_stock_threshold integer not null default 5 check (low_stock_threshold >= 0),
   is_active boolean not null default true,
+  image_url text,
   is_low_stock boolean generated always as (stock_quantity <= low_stock_threshold) stored,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -749,7 +750,8 @@ select
   p.stock_quantity,
   p.retail_price,
   p.low_stock_threshold,
-  p.is_active
+  p.is_active,
+  p.image_url
 from public.products p
 where p.is_active = true
   and public.is_active_user();

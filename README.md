@@ -1,11 +1,11 @@
 # Alaia's Tindahan
 
-Point of sale and inventory for a sari-sari store. Sales, stock, and profit are calculated in Postgres. The browser sends product ids, quantities, and cash received.
+Point of sale and inventory for Alaia's Tindahan. Sales, stock, and profit are calculated in Postgres. The browser sends product ids, quantities, and cash received.
 
 ## Setup
 
 1. Copy `.env.example` to `.env.local` and set the Supabase URL and publishable key.
-2. In the Supabase SQL editor, run `supabase/migrations/20261214120000_init.sql`.
+2. In the Supabase SQL editor, run `supabase/migrations/20261214120000_init.sql`, then `supabase/migrations/20261214193000_product_images.sql`.
 3. In Authentication, create your owner user, then run:
 
 ```sql

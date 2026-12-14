@@ -5,7 +5,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const tones: Record<NonNullable<ButtonProps['tone']>, string> = {
-  primary: 'bg-store text-white hover:bg-store-dark',
+  primary: 'bg-store text-ink hover:bg-store-dark',
   quiet: 'border border-line bg-card text-ink hover:bg-paper',
   danger: 'bg-clay text-white hover:brightness-95',
   ghost: 'text-ink hover:bg-paper',
@@ -110,7 +110,7 @@ export function Stat({ label, value, hint }: { label: string; value: string; hin
   return (
     <div className="rounded-2xl border border-line bg-card p-4">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight">{value}</p>
+      <p className="mt-1 text-2xl font-semibold tracking-tight text-store">{value}</p>
       {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
     </div>
   )

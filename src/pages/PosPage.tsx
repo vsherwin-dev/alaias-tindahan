@@ -5,6 +5,7 @@ import { formatPeso, asNumber } from '../lib/format'
 import { supabase } from '../lib/supabase'
 import { errorText, type CheckoutResult, type PosProduct } from '../lib/types'
 import { useToast } from '../ui/toast'
+import { ProductImage } from '../ui/ProductImage'
 import { Banner, Button, Dialog, EmptyState, Loading, TextField } from '../ui/primitives'
 
 type CartLine = {
@@ -117,6 +118,7 @@ export function PosPage() {
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)]">
       <section>
         <header className="mb-4">
+          <img src="/store.png" alt="" className="mx-auto mb-4 h-56 w-full object-contain" />
           <h1 className="text-2xl font-semibold">POS</h1>
           <p className="text-sm text-muted">Search, set a quantity, and add it to the cart.</p>
         </header>
@@ -131,9 +133,10 @@ export function PosPage() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {products.data?.map((product) => (
             <article key={product.id} className="rounded-2xl border border-line bg-card p-4">
+              <ProductImage name={product.name} url={product.image_url} fit="contain" className="mb-3 h-32 w-full overflow-hidden rounded-xl bg-paper text-2xl" />
               <div className="flex items-start justify-between gap-3">
                 <h2 className="font-semibold">{product.name}</h2>
-                <p className="text-lg font-semibold">{formatPeso(product.retail_price)}</p>
+                <p className="text-lg font-semibold text-store">{formatPeso(product.retail_price)}</p>
               </div>
               <p className={`mt-1 text-sm ${product.stock_quantity <= product.low_stock_threshold ? 'text-clay' : 'text-muted'}`}>
                 {product.stock_quantity} in stock

@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { formatPeso } from '../lib/format'
+import { checkProductImage, uploadProductImage } from '../lib/images'
 import { supabase } from '../lib/supabase'
 import { errorText, type Product } from '../lib/types'
+import { ProductImage } from '../ui/ProductImage'
 import { useToast } from '../ui/toast'
 import { Banner, Button, Dialog, EmptyState, Loading, Pager, TextField } from '../ui/primitives'
 
@@ -56,6 +58,9 @@ export function ProductsPage() {
   const [draft, setDraft] = useState<Draft>(blank)
   const [formError, setFormError] = useState<string | null>(null)
   const [removing, setRemoving] = useState<Product | null>(null)
+  const [photo, setPhoto] = useState<File | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
+  const [removePhoto, setRemovePhoto] = useState(false)
 
   useEffect(() => {
     setPage(0)
@@ -85,10 +90,20 @@ export function ProductsPage() {
     },
   })
 
+  function showPreview(next: string | null) {
+    setPreview((current) => {
+      if (current?.startsWith('blob:')) URL.revokeObjectURL(current)
+      return next
+    })
+  }
+
   function openCreate() {
     setEditing(null)
     setDraft(blank)
     setFormError(null)
+    setPhoto(null)
+    showPreview(null)
+    setRemovePhoto(false)
     setCreating(true)
   }
 
@@ -96,6 +111,9 @@ export function ProductsPage() {
     setCreating(false)
     setEditing(product)
     setFormError(null)
+    setPhoto(null)
+    showPreview(product.image_url)
+    setRemovePhoto(false)
     setDraft({
       name: product.name,
       sku: product.sku ?? '',
@@ -119,16 +137,28 @@ export function ProductsPage() {
         retail_price: money(parsed.data.retail),
         low_stock_threshold: parsed.data.threshold,
       }
+      let productId = editing?.id
       if (editing) {
         const { error } = await supabase.from('products').update(payload).eq('id', editing.id)
         if (error) throw error
-        return
+      } else {
+        const { data, error } = await supabase
+          .from('products')
+          .insert({ ...payload, stock_quantity: parsed.data.stock })
+          .select('id')
+          .single()
+        if (error) throw error
+        productId = data.id
       }
-      const { error } = await supabase.from('products').insert({
-        ...payload,
-        stock_quantity: parsed.data.stock,
-      })
-      if (error) throw error
+      if (!productId) throw new Error('Product was not saved')
+      if (removePhoto) {
+        const { error } = await supabase.from('products').update({ image_url: null }).eq('id', productId)
+        if (error) throw error
+      } else if (photo) {
+        const imageUrl = await uploadProductImage(productId, photo)
+        const { error } = await supabase.from('products').update({ image_url: imageUrl }).eq('id', productId)
+        if (error) throw error
+      }
     },
     onSuccess: async () => {
       setCreating(false)
@@ -218,8 +248,13 @@ export function ProductsPage() {
                 return (
                   <tr key={product.id} className="border-t border-line">
                     <td className="px-4 py-3">
-                      <p className="font-semibold">{product.name}</p>
-                      <p className="text-muted">{product.sku || 'No SKU'}</p>
+                      <div className="flex items-center gap-3">
+                        <ProductImage name={product.name} url={product.image_url} className="size-10 shrink-0 overflow-hidden rounded-lg" />
+                        <div>
+                          <p className="font-semibold">{product.name}</p>
+                          <p className="text-muted">{product.sku || 'No SKU'}</p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3">{product.category}</td>
                     <td className={`px-4 py-3 text-right font-semibold ${low ? 'text-clay' : ''}`}>
@@ -263,6 +298,52 @@ export function ProductsPage() {
           }}
         >
           {formError ? <Banner>{formError}</Banner> : null}
+          <div>
+            <p className="text-sm font-medium">Photo</p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-3">
+              <ProductImage
+                name={draft.name || 'Item'}
+                url={removePhoto ? null : preview}
+                className="size-16 shrink-0 overflow-hidden rounded-xl text-lg"
+              />
+              <label className="inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-line px-4 text-sm font-semibold">
+                Choose photo
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    event.target.value = ''
+                    if (!file) return
+                    try {
+                      checkProductImage(file)
+                    } catch (error) {
+                      setFormError(errorText(error))
+                      return
+                    }
+                    setFormError(null)
+                    setPhoto(file)
+                    setRemovePhoto(false)
+                    showPreview(URL.createObjectURL(file))
+                  }}
+                />
+              </label>
+              {preview && !removePhoto ? (
+                <Button
+                  tone="ghost"
+                  onClick={() => {
+                    setPhoto(null)
+                    showPreview(null)
+                    setRemovePhoto(true)
+                  }}
+                >
+                  Remove photo
+                </Button>
+              ) : null}
+            </div>
+            <p className="mt-1 text-sm text-muted">JPG, PNG, or WebP. 2 MB max.</p>
+          </div>
           <TextField label="Name" name="name" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
           <TextField label="SKU / barcode" name="sku" value={draft.sku} onChange={(event) => setDraft({ ...draft, sku: event.target.value })} />
           <TextField

@@ -43,9 +43,9 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
-      <form onSubmit={onSubmit} className="w-full max-w-md rounded-3xl border border-line bg-card p-6 shadow-sm">
-        <p className="text-xs font-semibold tracking-wide text-store uppercase">Sari-sari store</p>
-        <h1 className="mt-1 text-2xl font-semibold">Alaia's Tindahan</h1>
+      <form onSubmit={onSubmit} className="w-full max-w-md rounded-3xl border border-line border-t-4 border-t-store bg-card p-6 shadow-sm">
+        <img src="/store.png" alt="" className="mb-4 size-28 rounded-2xl" />
+        <h1 className="text-2xl font-semibold">Alaia's Tindahan</h1>
         <p className="mt-1 text-sm text-muted">Sign in with the account the superadmin gave you.</p>
         <div className="mt-6 space-y-4">
           {authError ? <Banner>{authError}</Banner> : null}

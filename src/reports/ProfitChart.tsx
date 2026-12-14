@@ -25,9 +25,9 @@ export function ProfitChart({ rows }: { rows: DailyPoint[] }) {
           <YAxis tick={{ fontSize: 12, fill: '#6f675e' }} width={72} />
           <Tooltip formatter={(value) => formatPeso(Number(value ?? 0))} />
           <Legend />
-          <Bar dataKey="Sales" fill="#0f6b4c" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="Cost" fill="#c47a4a" radius={[4, 4, 0, 0]} />
-          <Line dataKey="Profit" stroke="#1c1915" strokeWidth={2} dot={false} />
+          <Bar dataKey="Sales" fill="#f68d10" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="Cost" fill="#f4b56a" radius={[4, 4, 0, 0]} />
+          <Line dataKey="Profit" stroke="#c45a00" strokeWidth={2} dot={false} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
