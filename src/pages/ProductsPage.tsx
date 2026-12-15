@@ -377,7 +377,7 @@ export function ProductsPage() {
             />
           )}
           <div className="grid gap-3 sm:grid-cols-2">
-            <TextField label="cost per piece" name="cost" type="number" min={0} step="0.01" value={draft.cost} onChange={(event) => setDraft({ ...draft, cost: event.target.value })} />
+            <TextField label="Cost per piece" name="cost" type="number" min={0} step="0.01" value={draft.cost} onChange={(event) => setDraft({ ...draft, cost: event.target.value })} />
             <TextField label="Retail price" name="retail" type="number" min={0} step="0.01" value={draft.retail} onChange={(event) => setDraft({ ...draft, retail: event.target.value })} />
           </div>
           <TextField label="Low-stock threshold" name="threshold" type="number" min={0} value={draft.threshold} onChange={(event) => setDraft({ ...draft, threshold: event.target.value })} />
