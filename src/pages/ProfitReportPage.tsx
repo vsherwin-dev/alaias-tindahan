@@ -16,7 +16,7 @@ export function ProfitReportPage() {
       <header>
         <h1 className="text-2xl font-semibold">Profit</h1>
         <p className="text-sm text-muted">
-          {branchName}. {rangeLabel(range)}. Gross profit is sales minus the puhunan recorded on those sales.
+          {branchName}. {rangeLabel(range)}. Gross profit is sales minus the cost recorded on those sales.
         </p>
       </header>
       <DateRangeFilter
@@ -34,7 +34,7 @@ export function ProfitReportPage() {
       {summary.data ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Stat label="Total sales" value={formatPeso(summary.data.total_sales)} />
-          <Stat label="Total puhunan" value={formatPeso(summary.data.total_cost)} />
+          <Stat label="Total cost" value={formatPeso(summary.data.total_cost)} />
           <Stat label="Gross profit" value={formatPeso(summary.data.gross_profit)} />
           <Stat label="Profit margin" value={formatPercent(summary.data.profit_margin)} />
         </div>

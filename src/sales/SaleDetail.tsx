@@ -74,7 +74,7 @@ export function SaleDetail({
                     <th className="py-2 font-medium">Product</th>
                     <th className="py-2 text-right font-medium">Qty</th>
                     <th className="py-2 text-right font-medium">Price</th>
-                    {showCost ? <th className="py-2 text-right font-medium">Puhunan</th> : null}
+                    {showCost ? <th className="py-2 text-right font-medium">cost</th> : null}
                     <th className="py-2 text-right font-medium">Subtotal</th>
                   </tr>
                 </thead>

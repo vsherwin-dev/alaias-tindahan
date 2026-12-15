@@ -15,7 +15,7 @@ export function CostReportPage() {
       <header>
         <h1 className="text-2xl font-semibold">Item cost</h1>
         <p className="text-sm text-muted">
-          {branchName}. {rangeLabel(range)}. This uses the puhunan saved on each sale, not today's product cost.
+          {branchName}. {rangeLabel(range)}. This uses the cost saved on each sale, not today's product cost.
         </p>
       </header>
       <DateRangeFilter

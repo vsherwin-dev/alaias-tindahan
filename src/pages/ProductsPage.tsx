@@ -17,7 +17,7 @@ const schema = z.object({
   sku: z.string().trim(),
   category: z.string().trim().min(1, 'Category is required'),
   stock: z.coerce.number().int().min(0, 'Stock cannot be negative'),
-  cost: z.coerce.number().min(0, 'Puhunan cannot be negative'),
+  cost: z.coerce.number().min(0, 'cost cannot be negative'),
   retail: z.coerce.number().min(0, 'Retail price cannot be negative'),
   threshold: z.coerce.number().int().min(0, 'Threshold cannot be negative'),
 })
@@ -233,7 +233,7 @@ export function ProductsPage() {
       {products.error ? <Banner>{errorText(products.error)}</Banner> : null}
       {products.isLoading ? <Loading label="Loading products" /> : null}
       {products.data && products.data.rows.length === 0 ? (
-        <EmptyState title="No products yet" body="Add an item with its puhunan, retail price, and opening stock." />
+        <EmptyState title="No products yet" body="Add an item with its cost, retail price, and opening stock." />
       ) : null}
 
       {products.data && products.data.rows.length > 0 ? (
@@ -244,7 +244,7 @@ export function ProductsPage() {
                 <th className="px-4 py-3 font-medium">Product</th>
                 <th className="px-3 py-3 font-medium">Category</th>
                 <th className="px-3 py-3 text-right font-medium">Stock</th>
-                <th className="px-3 py-3 text-right font-medium">Puhunan</th>
+                <th className="px-3 py-3 text-right font-medium">cost</th>
                 <th className="px-3 py-3 text-right font-medium">Retail</th>
                 <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>
@@ -377,7 +377,7 @@ export function ProductsPage() {
             />
           )}
           <div className="grid gap-3 sm:grid-cols-2">
-            <TextField label="Puhunan per piece" name="cost" type="number" min={0} step="0.01" value={draft.cost} onChange={(event) => setDraft({ ...draft, cost: event.target.value })} />
+            <TextField label="cost per piece" name="cost" type="number" min={0} step="0.01" value={draft.cost} onChange={(event) => setDraft({ ...draft, cost: event.target.value })} />
             <TextField label="Retail price" name="retail" type="number" min={0} step="0.01" value={draft.retail} onChange={(event) => setDraft({ ...draft, retail: event.target.value })} />
           </div>
           <TextField label="Low-stock threshold" name="threshold" type="number" min={0} value={draft.threshold} onChange={(event) => setDraft({ ...draft, threshold: event.target.value })} />
