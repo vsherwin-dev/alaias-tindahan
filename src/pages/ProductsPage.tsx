@@ -244,7 +244,7 @@ export function ProductsPage() {
                 <th className="px-4 py-3 font-medium">Product</th>
                 <th className="px-3 py-3 font-medium">Category</th>
                 <th className="px-3 py-3 text-right font-medium">Stock</th>
-                <th className="px-3 py-3 text-right font-medium">cost</th>
+                <th className="px-3 py-3 text-right font-medium">Cost</th>
                 <th className="px-3 py-3 text-right font-medium">Retail</th>
                 <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>
