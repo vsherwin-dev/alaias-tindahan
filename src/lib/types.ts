@@ -51,6 +51,8 @@ export type SaleRow = {
   amount_received: number
   change_amount: number
   staff_id: string
+  status: 'completed' | 'voided' | 'refunded'
+  refunded_at: string | null
   profiles: { full_name: string } | { full_name: string }[] | null
 }
 

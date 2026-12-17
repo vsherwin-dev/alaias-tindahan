@@ -97,6 +97,12 @@ export function Banner({ children }: { children: ReactNode }) {
   )
 }
 
+export function RefundedTag() {
+  return (
+    <span className="inline-block rounded-full bg-clay/10 px-2 py-0.5 text-xs font-semibold text-clay">Refunded</span>
+  )
+}
+
 export function EmptyState({ title, body }: { title: string; body: string }) {
   return (
     <div className="rounded-2xl border border-dashed border-line bg-card px-6 py-12 text-center">

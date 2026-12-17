@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { formatWhen } from '../lib/dates'
+import { formatWhen, isManilaToday } from '../lib/dates'
 import { formatPeso } from '../lib/format'
-import { staffName, type SaleRow } from '../lib/types'
-import { Banner, Button, Dialog, Loading } from '../ui/primitives'
+import { errorText, staffName, type SaleRow } from '../lib/types'
+import { Banner, Button, Dialog, Loading, RefundedTag } from '../ui/primitives'
+import { useToast } from '../ui/toast'
 
 type AdminItem = {
   id: string
@@ -33,6 +34,29 @@ export function SaleDetail({
   showCost: boolean
   onClose: () => void
 }) {
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const [confirming, setConfirming] = useState(false)
+
+  const refund = useMutation({
+    mutationFn: async (target: SaleRow) => {
+      const { error } = await supabase.rpc('refund_sale', { p_sale_id: target.id })
+      if (error) throw error
+    },
+    onSuccess: (_data, target) => {
+      toast(`${target.transaction_number} refunded`)
+      onClose()
+      // A refund changes stock, sales, and every report.
+      void queryClient.invalidateQueries()
+    },
+  })
+  const resetRefund = refund.reset
+
+  useEffect(() => {
+    setConfirming(false)
+    resetRefund()
+  }, [sale?.id, resetRefund])
+
   const detail = useQuery({
     queryKey: ['sale-items', sale?.id, showCost],
     enabled: Boolean(sale),
@@ -64,6 +88,11 @@ export function SaleDetail({
             {formatWhen(sale.created_at)}
             {showCost ? ` · ${staffName(sale.profiles)}` : ''}
           </p>
+          {sale.status === 'refunded' ? (
+            <p className="text-muted">
+              <RefundedTag /> {sale.refunded_at ? formatWhen(sale.refunded_at) : null}
+            </p>
+          ) : null}
           {detail.isLoading ? <Loading label="Loading items" /> : null}
           {detail.error ? <Banner>{detail.error.message}</Banner> : null}
           {detail.data ? (
@@ -105,9 +134,34 @@ export function SaleDetail({
           ) : (
             <p className="text-muted">Change {formatPeso(sale.change_amount)}</p>
           )}
-          <Button tone="quiet" onClick={onClose}>
-            Close
-          </Button>
+          {refund.error ? <Banner>{errorText(refund.error)}</Banner> : null}
+          {confirming ? (
+            <div className="space-y-3 rounded-xl border border-line p-3">
+              <p>
+                Give back {formatPeso(sale.total_amount)} and return all {sale.item_count} item(s) to stock? This cannot
+                be undone.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button tone="danger" disabled={refund.isPending} onClick={() => refund.mutate(sale)}>
+                  {refund.isPending ? 'Refunding…' : 'Confirm refund'}
+                </Button>
+                <Button tone="quiet" disabled={refund.isPending} onClick={() => setConfirming(false)}>
+                  Keep sale
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <Button tone="quiet" onClick={onClose}>
+                Close
+              </Button>
+              {sale.status === 'completed' && isManilaToday(sale.created_at) ? (
+                <Button tone="danger" onClick={() => setConfirming(true)}>
+                  Refund sale
+                </Button>
+              ) : null}
+            </div>
+          )}
         </div>
       ) : null}
     </Dialog>

@@ -6,7 +6,7 @@ import { type SaleRow } from '../lib/types'
 import { DateRangeFilter, rangeLabel, useDateRange } from '../reports/DateRangeFilter'
 import { useSalesPage } from '../reports/queries'
 import { SaleDetail } from '../sales/SaleDetail'
-import { Banner, Button, EmptyState, Loading, Pager } from '../ui/primitives'
+import { Banner, Button, EmptyState, Loading, Pager, RefundedTag } from '../ui/primitives'
 
 const PAGE_SIZE = 15
 
@@ -26,7 +26,7 @@ export function HistoryPage() {
     <div className="space-y-5">
       <header>
         <h1 className="text-2xl font-semibold">My sales</h1>
-        <p className="text-sm text-muted">{rangeLabel(range)}. These are your checkouts only.</p>
+        <p className="text-sm text-muted">{rangeLabel(range)}. These are your checkouts only. Open Details to refund a sale made today.</p>
       </header>
       <DateRangeFilter
         preset={preset}
@@ -54,10 +54,12 @@ export function HistoryPage() {
             <tbody>
               {rows.map((sale) => (
                 <tr key={sale.id} className="border-t border-line">
-                  <td className="px-4 py-3 font-semibold">{sale.transaction_number}</td>
+                  <td className="px-4 py-3 font-semibold">
+                    {sale.transaction_number} {sale.status === 'refunded' ? <RefundedTag /> : null}
+                  </td>
                   <td className="px-4 py-3">{formatWhen(sale.created_at)}</td>
                   <td className="px-4 py-3 text-right">{sale.item_count}</td>
-                  <td className="px-4 py-3 text-right">{formatPeso(sale.total_amount)}</td>
+                  <td className={`px-4 py-3 text-right ${sale.status === 'refunded' ? 'text-muted line-through' : ''}`}>{formatPeso(sale.total_amount)}</td>
                   <td className="px-4 py-3 text-right">
                     <Button tone="quiet" onClick={() => setSelected(sale)}>
                       Details

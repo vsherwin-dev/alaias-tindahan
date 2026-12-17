@@ -1,5 +1,6 @@
 import { useBranch } from '../auth/BranchProvider'
 import { formatPeso } from '../lib/format'
+import { ExportButton } from '../reports/ExportButton'
 import { DateRangeFilter, rangeLabel, useDateRange } from '../reports/DateRangeFilter'
 import { useCostRows, useSummary } from '../reports/queries'
 import { Banner, EmptyState, Loading, Stat } from '../ui/primitives'
@@ -26,6 +27,7 @@ export function CostReportPage() {
         customEnd={customEnd}
         setCustomEnd={setCustomEnd}
       />
+      <ExportButton range={range} branchId={branchId} branchName={branchName} />
       {!range ? <Banner>Choose a start date and an end date.</Banner> : null}
       {summary.error ? <Banner>{summary.error.message}</Banner> : null}
       {rows.error ? <Banner>{rows.error.message}</Banner> : null}

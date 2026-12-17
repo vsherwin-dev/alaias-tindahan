@@ -26,6 +26,10 @@ export function manilaToday(): string {
   return formatInTimeZone(new Date(), BUSINESS_TZ, 'yyyy-MM-dd')
 }
 
+export function isManilaToday(value: string): boolean {
+  return formatInTimeZone(value, BUSINESS_TZ, 'yyyy-MM-dd') === manilaToday()
+}
+
 export function addIsoDays(isoDate: string, days: number): string {
   const [year, month, day] = isoDate.split('-').map(Number)
   const next = new Date(Date.UTC(year, month - 1, day))

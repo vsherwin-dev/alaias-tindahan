@@ -1,5 +1,6 @@
 import { useBranch } from '../auth/BranchProvider'
 import { formatPercent, formatPeso } from '../lib/format'
+import { ExportButton } from '../reports/ExportButton'
 import { DateRangeFilter, rangeLabel, useDateRange } from '../reports/DateRangeFilter'
 import { ProfitChart } from '../reports/ProfitChart'
 import { useDaily, useSummary } from '../reports/queries'
@@ -27,6 +28,7 @@ export function ProfitReportPage() {
         customEnd={customEnd}
         setCustomEnd={setCustomEnd}
       />
+      <ExportButton range={range} branchId={branchId} branchName={branchName} />
       {!range ? <Banner>Choose a start date and an end date.</Banner> : null}
       {summary.error ? <Banner>{summary.error.message}</Banner> : null}
       {daily.error ? <Banner>{daily.error.message}</Banner> : null}

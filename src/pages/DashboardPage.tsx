@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase'
 import { staffName, type Product, type SaleRow } from '../lib/types'
 import { ProfitChart } from '../reports/ProfitChart'
 import { useDaily, useSalesPage, useSummary } from '../reports/queries'
-import { Banner, Loading, Stat } from '../ui/primitives'
+import { Banner, Loading, RefundedTag, Stat } from '../ui/primitives'
 
 export function DashboardPage() {
   const { branchId, branchName } = useBranch()
@@ -71,10 +71,12 @@ export function DashboardPage() {
             {(recent.data?.rows as SaleRow[] | undefined)?.map((sale) => (
               <li key={sale.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <div>
-                  <p className="font-semibold">{sale.transaction_number}</p>
+                  <p className="font-semibold">
+                    {sale.transaction_number} {sale.status === 'refunded' ? <RefundedTag /> : null}
+                  </p>
                   <p className="text-muted">{staffName(sale.profiles)}</p>
                 </div>
-                <p className="font-semibold">{formatPeso(sale.total_amount)}</p>
+                <p className={`font-semibold ${sale.status === 'refunded' ? 'text-muted line-through' : ''}`}>{formatPeso(sale.total_amount)}</p>
               </li>
             ))}
           </ul>

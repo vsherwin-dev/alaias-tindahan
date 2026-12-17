@@ -9,7 +9,7 @@ import { formatPeso } from '../lib/format'
 import { supabase, supabaseKey, supabaseUrl } from '../lib/supabase'
 import { errorText, staffName, type Profile, type SaleRow } from '../lib/types'
 import { useToast } from '../ui/toast'
-import { Banner, Button, Dialog, EmptyState, Loading, TextField } from '../ui/primitives'
+import { Banner, Button, Dialog, EmptyState, Loading, RefundedTag, TextField } from '../ui/primitives'
 
 const schema = z.object({
   fullName: z.string().trim().min(1, 'Name is required'),
@@ -47,7 +47,7 @@ export function StaffPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('sales')
-        .select('id, transaction_number, created_at, item_count, total_amount, amount_received, change_amount, staff_id, profiles(full_name)')
+        .select('id, transaction_number, created_at, item_count, total_amount, amount_received, change_amount, staff_id, status, refunded_at, profiles(full_name)')
         .eq('staff_id', watching!.id)
         .order('created_at', { ascending: false })
         .limit(20)
@@ -263,12 +263,14 @@ export function StaffPage() {
           {sales.data?.map((sale) => (
             <li key={sale.id} className="flex items-center justify-between gap-3 py-2 text-sm">
               <div>
-                <p className="font-semibold">{sale.transaction_number}</p>
+                <p className="font-semibold">
+                  {sale.transaction_number} {sale.status === 'refunded' ? <RefundedTag /> : null}
+                </p>
                 <p className="text-muted">
                   {formatWhen(sale.created_at)} · {staffName(sale.profiles)}
                 </p>
               </div>
-              <p className="font-semibold">{formatPeso(sale.total_amount)}</p>
+              <p className={`font-semibold ${sale.status === 'refunded' ? 'text-muted line-through' : ''}`}>{formatPeso(sale.total_amount)}</p>
             </li>
           ))}
         </ul>

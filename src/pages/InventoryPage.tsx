@@ -26,6 +26,7 @@ const labels: Record<string, string> = {
   stock_in: 'Stock in',
   sale: 'Sale',
   adjustment: 'Adjustment',
+  refund: 'Refund',
 }
 
 function relatedName(value: { name?: string; full_name?: string } | { name?: string; full_name?: string }[] | null) {
